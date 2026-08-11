@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Details | Animex Store</title>
+  <meta name="description" content="Authentic anime figure, oversized hoodie, wall poster, or official collectible product detail page at Animex Store.">
+  <link rel="icon" href="logo.png">
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="light-theme-page">
+
+  <!-- Header (Clean Light 100% Width) -->
+  <header class="light-header" style="width: 100%;">
+    <div class="header-container" style="max-width: 100%; padding: 14px 4%;">
+      <!-- Logo -->
+      <a href="index.html" class="logo-wrapper">
+        <img src="images/logo.png" alt="Animex Store Logo" class="brand-logo-img">
+      </a>
+
+      <!-- Search Input -->
+      <div class="search-box" style="max-width: 550px;">
+        <div class="search-input-wrapper">
+          <i class="fas fa-search search-icon light-icon"></i>
+          <input type="text" id="header-search-input" class="search-input light-input" placeholder="Search figures, Akatsuki hoodie, Zoro, Gojo...">
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="header-actions">
+        <!-- Login Button -->
+        <button class="header-btn sign-in-btn" onclick="openLoginModal()" title="Login / Account" style="background: var(--accent-gradient); border: none; color: #fff; font-weight: 700; padding: 8px 18px; border-radius: 20px; box-shadow: 0 4px 12px rgba(239,68,68,0.35);">
+          <i class="fas fa-user-circle" style="font-size: 1.1rem;"></i>
+          <span class="btn-text-desktop">Login</span>
+        </button>
+
+        <!-- Wishlist Button -->
+        <button class="header-btn light-btn" onclick="openWishlistModal()">
+          <div style="position: relative;">
+            <i class="far fa-heart" style="font-size: 1.25rem;"></i>
+            <span class="cart-count" id="wishlist-count-badge">0</span>
+          </div>
+          <span class="btn-text-desktop">Wishlist</span>
+        </button>
+
+        <!-- Cart Button -->
+        <div class="cart-btn-wrapper" style="position: relative;">
+          <button class="header-btn cart-header-btn" onclick="openCartDrawer()" title="View Cart" style="background: linear-gradient(135deg, var(--accent-red) 0%, #e11d48 100%); border: none; color: #ffffff; padding: 8px 18px; border-radius: 20px; font-weight: 700; display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 14px var(--accent-red-glow);">
+            <i class="fas fa-shopping-bag" style="font-size: 1.1rem; color: #ffffff;"></i>
+            <span class="btn-text-desktop" style="color: #ffffff; font-weight: 700;">Cart</span>
+            <span class="cart-count" id="cart-count-badge">0</span>
+          </button>
+        </div>
+
+
+        <button class="mobile-menu-toggle light-toggle" onclick="document.getElementById('mobile-drawer').classList.toggle('active')">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <div class="nav-links-bar light-nav-bar" style="width: 100%;">
+      <div class="nav-links-container" style="max-width: 100%; padding: 0 4%;">
+        <a href="index.html" class="nav-link light-nav-link">Home</a>
+        <a href="index.html#featured" class="nav-link light-nav-link" style="color:var(--accent-orange); font-weight:700;"><i class="fas fa-star"></i> Featured Products</a>
+        
+        <!-- Categories Hover Dropdown -->
+        <div class="nav-dropdown-wrapper">
+          <a href="#" class="nav-link light-nav-link" style="color:#d97706; font-weight:700;">
+            <i class="fas fa-th-large"></i> Categories <i class="fas fa-chevron-down dropdown-arrow" style="font-size: 0.7rem; margin-left: 4px;"></i>
+          </a>
+          <div class="nav-dropdown-menu light-dropdown-menu">
+            <a href="products.html" onclick="filterCategory('Dragon Ball Z'); return false;" class="dropdown-item light-dropdown-item" style="color:#d97706;">
+              <i class="fas fa-dragon" style="margin-right: 8px;"></i> Dragon Ball Z
+            </a>
+            <a href="products.html" onclick="filterCategory('Naruto'); return false;" class="dropdown-item light-dropdown-item" style="color:var(--accent-purple);">
+              <i class="fas fa-bolt" style="margin-right: 8px;"></i> Naruto
+            </a>
+            <a href="products.html" onclick="filterCategory('POKEMON'); return false;" class="dropdown-item light-dropdown-item" style="color:#eab308;">
+              <i class="fas fa-bolt" style="margin-right: 8px;"></i> POKEMON
+            </a>
+            <a href="products.html" onclick="filterCategory('Shin-chan'); return false;" class="dropdown-item light-dropdown-item" style="color:#ef4444;">
+              <i class="fas fa-smile" style="margin-right: 8px;"></i> Shin-chan
+            </a>
+            <a href="products.html" onclick="filterCategory('One Piece'); return false;" class="dropdown-item light-dropdown-item" style="color:var(--accent-red);">
+              <i class="fas fa-skull-crossbones" style="margin-right: 8px;"></i> One Piece
+            </a>
+            <a href="products.html" onclick="filterCategory('Haikyuu Volleyball'); return false;" class="dropdown-item light-dropdown-item" style="color:#f97316;">
+              <i class="fas fa-volleyball-ball" style="margin-right: 8px;"></i> Haikyuu Volleyball
+            </a>
+            <a href="products.html" onclick="filterCategory('harry potter'); return false;" class="dropdown-item light-dropdown-item" style="color:#8b5cf6;">
+              <i class="fas fa-magic" style="margin-right: 8px;"></i> harry potter
+            </a>
+            <a href="products.html" onclick="filterCategory('League of Legends'); return false;" class="dropdown-item light-dropdown-item" style="color:#0284c7;">
+              <i class="fas fa-gamepad" style="margin-right: 8px;"></i> League of Legends
+            </a>
+            <a href="products.html" onclick="filterCategory('MY HERO ACADEMIA'); return false;" class="dropdown-item light-dropdown-item" style="color:#059669;">
+              <i class="fas fa-mask" style="margin-right: 8px;"></i> MY HERO ACADEMIA
+            </a>
+            <a href="products.html" onclick="filterCategory('Re:Zero - Starting Life in Another World'); return false;" class="dropdown-item light-dropdown-item" style="color:#ec4899;">
+              <i class="fas fa-seedling" style="margin-right: 8px;"></i> Re:Zero - Starting Life in Another World
+            </a>
+          </div>
+        </div>
+
+        <a href="index.html#trending-collections" class="nav-link light-nav-link" style="color:var(--accent-red); font-weight:700;"><i class="fas fa-fire"></i> Collections</a>
+        <a href="#" class="nav-link light-nav-link" onclick="openOrdersModal(); return false;" style="color:#059669; font-weight:700;"><i class="fas fa-box-open"></i> My Orders</a>
+        <a href="products.html" class="nav-link light-nav-link" style="font-weight:700;"><i class="fas fa-box"></i> All Products</a>
+        <a href="#" class="nav-link light-nav-link" onclick="openContactModal(); return false;">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer light-drawer" id="mobile-drawer">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+      <div class="logo-wrapper">
+        <img src="logo.png" alt="Animex Store Logo" class="brand-logo-img">
+        <span class="logo-title light-text" style="font-size: 1.3rem;">ANIMEX STORE</span>
+      </div>
+      <button onclick="document.getElementById('mobile-drawer').classList.remove('active')" style="background:none; border:none; color:#111; font-size:1.5rem;"><i class="fas fa-times"></i></button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <a href="index.html" style="color:#111; text-decoration:none; font-size:1.1rem; font-weight:600;"><i class="fas fa-home"></i> Home</a>
+      <a href="index.html#featured" style="color:var(--accent-orange); text-decoration:none; font-size:1.1rem; font-weight:700;"><i class="fas fa-star"></i> Featured Products</a>
+      
+      <!-- Mobile Categories List -->
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <span style="color:#d97706; font-size:1.1rem; font-weight:700;"><i class="fas fa-th-large"></i> Categories</span>
+        <div style="padding-left: 20px; display: flex; flex-direction: column; gap: 10px; border-left: 2px solid #e2e8f0; margin-left: 8px;">
+          <a href="index.html#one-piece-category" onclick="document.getElementById('mobile-drawer').classList.remove('active')" style="color:var(--accent-red); text-decoration:none; font-size:1rem; font-weight:600;"><i class="fas fa-skull-crossbones"></i> One Piece</a>
+          <a href="index.html#dbz-category" onclick="document.getElementById('mobile-drawer').classList.remove('active')" style="color:#d97706; text-decoration:none; font-size:1rem; font-weight:600;"><i class="fas fa-dragon"></i> Dragon Ball Z</a>
+          <a href="index.html#naruto-category" onclick="document.getElementById('mobile-drawer').classList.remove('active')" style="color:var(--accent-purple); text-decoration:none; font-size:1rem; font-weight:600;"><i class="fas fa-bolt"></i> Naruto</a>
+        </div>
+      </div>
+
+      <a href="index.html#trending-collections" style="color:var(--accent-red); text-decoration:none; font-size:1.1rem; font-weight:700;"><i class="fas fa-fire"></i> Collections</a>
+      <a href="#" onclick="document.getElementById('mobile-drawer').classList.remove('active'); openOrdersModal(); return false;" style="color:#059669; text-decoration:none; font-size:1.1rem; font-weight:700;"><i class="fas fa-box-open"></i> My Orders</a>
+      <a href="products.html" style="color:var(--accent-cyan); text-decoration:none; font-size:1.1rem; font-weight:700;"><i class="fas fa-box"></i> All Products</a>
+      <a href="#" onclick="document.getElementById('mobile-drawer').classList.remove('active'); openContactModal(); return false;" style="color:#111; text-decoration:none; font-size:1.1rem; font-weight:600;"><i class="fas fa-envelope"></i> Contact Us</a>
+    </div>
+  </div>
+
+  <!-- Main 100% Width Product Detail View -->
+  <main style="width: 100%; min-height: 80vh; background-color: #ffffff; padding: 30px 4%;">
+    
+    <!-- Breadcrumb -->
+    <div class="breadcrumb" style="font-size: 0.875rem; color: #64748b; margin-bottom: 24px;">
+      <a href="index.html" style="color: #64748b; text-decoration: none;">Home</a> / 
+      <a href="products.html" style="color: #64748b; text-decoration: none;">Products</a> / 
+      <span id="pdp-breadcrumb-category" style="color: #64748b;">Figures</span> / 
+      <strong id="pdp-breadcrumb-title" style="color: #0f172a;">Product Title</strong>
+    </div>
+
+    <!-- Product Detail 100% Width Grid -->
+    <div id="pdp-content-container" style="width: 100%;">
+      <!-- Dynamically Rendered by app.js -->
+    </div>
+
+    <!-- Related Products Section -->
+    <section style="margin-top: 60px; padding-top: 40px; border-top: 1px solid #e2e8f0; width: 100%;">
+      <div style="margin-bottom: 24px;">
+        <span style="color: var(--accent-red); font-size: 0.75rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;">YOU MAY ALSO LIKE</span>
+        <h2 style="font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; color: #0f172a; margin-top: 4px;">
+          Related Anime Collectibles
+        </h2>
+      </div>
+      <div class="products-grid light-grid" id="related-products-grid" style="width: 100%;"></div>
+    </section>
+
+  </main>
+
+  <!-- Footer (100% Width Light Footer) -->
+  <footer class="light-footer" style="width: 100%;">
+    <div class="footer-container" style="max-width: 100%; padding: 50px 4% 30px 4%;">
+      <div class="footer-col">
+        <div class="logo-wrapper" style="margin-bottom: 16px;">
+          <img src="logo.png" alt="Animex Store Logo" class="brand-logo-img">
+          <div class="logo-text-group">
+            <span class="logo-title light-text">ANIMEX</span>
+            <span class="logo-sub">STORE</span>
+          </div>
+        </div>
+        <p style="color: #64748b; font-size: 0.9rem; line-height: 1.6; margin-bottom: 20px;">
+          Animex Store is India's premier online store for high-detail anime figures, battle dioramas, oversized hoodies, and wall decor. Authentic museum-grade quality shipped right to your door.
+        </p>
+        <div class="social-links light-social">
+          <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+          <a href="#" title="Discord"><i class="fab fa-discord"></i></a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4 style="color:#0f172a;">Quick Links</h4>
+        <ul>
+          <li><a href="index.html" style="color:#64748b;">Home</a></li>
+          <li><a href="products.html" style="color:#64748b;">All Products Catalog</a></li>
+          <li><a href="#" onclick="openAboutModal(); return false;" style="color:#64748b;">About Us</a></li>
+          <li><a href="#" onclick="openContactModal(); return false;" style="color:#64748b;">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 style="color:#0f172a;">Customer Support</h4>
+        <ul>
+          <li><a href="#" onclick="openCartDrawer(); return false;" style="color:#64748b;">Shopping Cart</a></li>
+          <li><a href="#" onclick="openWishlistModal(); return false;" style="color:#64748b;">Wishlist</a></li>
+          <li><a href="#" onclick="openLoginModal(); return false;" style="color:#64748b;">Track Order Status</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4 style="color:#0f172a;">Contact & Shop Location</h4>
+        <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 10px;"><i class="fas fa-envelope" style="color:var(--accent-red); margin-right:8px;"></i> <a href="mailto:animex.onlineshop@gmail.com" style="color:#64748b; text-decoration:none;">animex.onlineshop@gmail.com</a></p>
+        <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 10px;"><i class="fas fa-phone-alt" style="color:var(--accent-red); margin-right:8px;"></i> <a href="tel:+919875519584" style="color:#64748b; text-decoration:none;">+91 9875519584</a></p>
+        <p style="color: #64748b; font-size: 0.875rem; margin-bottom: 12px;"><i class="fas fa-map-marker-alt" style="color:var(--accent-red); margin-right:8px;"></i> 411 B Block Anandamath, Ichapur, Kolkata, West Bengal 743144</p>
+        <a href="https://share.google/omUUzxXBUZRQ46qZI" target="_blank" rel="noopener" class="btn-primary" style="padding: 6px 14px; font-size: 0.8rem; display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; text-decoration: none;">
+          <i class="fas fa-map-marked-alt"></i> View on Google Maps
+        </a>
+      </div>
+  </footer>
+
+  <!-- MODALS & DRAWERS -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Cart Drawer -->
+  <div class="cart-drawer-overlay" id="cart-drawer-overlay" onclick="closeCartDrawer()"></div>
+  <div class="cart-drawer" id="cart-drawer">
+    <div class="drawer-header">
+      <h3 style="font-size: 1.2rem; font-weight: 700;"><i class="fas fa-shopping-bag" style="color:var(--accent-red); margin-right:8px;"></i> Your Cart</h3>
+      <button class="modal-close-btn" onclick="closeCartDrawer()"><i class="fas fa-times"></i></button>
+    </div>
+
+    <div class="cart-items-list" id="cart-items-list"></div>
+
+    <div class="cart-footer" id="cart-footer">
+      <div class="coupon-box" style="margin-bottom: 16px; display:flex; gap:8px;">
+        <input type="text" id="coupon-input" placeholder="Promo Code (e.g. ANIME10)" style="flex:1; background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:8px 12px; border-radius:6px; font-size:0.85rem;">
+        <button class="btn-primary" style="padding: 8px 14px; font-size:0.85rem;" onclick="applyCoupon()">Apply</button>
+      </div>
+
+      <div class="cart-summary-row">
+        <span>Subtotal</span>
+        <strong id="cart-subtotal-val">₹0</strong>
+      </div>
+      <div class="cart-summary-row" id="cart-discount-row" style="display:none; color: #10b981;">
+        <span>Promo Discount</span>
+        <strong id="cart-discount-val">-₹0</strong>
+      </div>
+      <div class="cart-summary-row" style="font-size: 1.15rem; font-weight: 800; border-top: 1px solid var(--border-color); padding-top: 10px; margin-top: 8px;">
+        <span>Total</span>
+        <strong id="cart-final-val" style="color: var(--accent-red);">₹0</strong>
+      </div>
+      <button class="btn-primary" style="width: 100%; justify-content: center; padding: 14px; margin-top: 16px; font-size: 1rem;" onclick="openCheckoutModal()">
+        Proceed to Checkout <i class="fas fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal" id="wishlist-modal">
+    <div class="modal-overlay" onclick="closeWishlistModal()"></div>
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 style="font-weight:700;"><i class="far fa-heart" style="color:var(--accent-red); margin-right:8px;"></i> My Saved Wishlist</h3>
+        <button class="modal-close-btn" onclick="closeWishlistModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <div id="wishlist-items-grid" class="wishlist-items-grid"></div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- About Us Modal -->
+  <div class="modal" id="about-modal">
+    <div class="modal-overlay" onclick="closeAboutModal()"></div>
+    <div class="modal-card" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 style="font-weight:700;"><i class="fas fa-info-circle" style="color:var(--accent-red);"></i> About Animex Store</h3>
+        <button class="modal-close-btn" onclick="closeAboutModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body" style="line-height: 1.7; color: var(--text-muted);">
+        <p style="margin-bottom: 12px;"><strong style="color:#fff;">Animex Store</strong> is India's premium destination for high-end anime collectibles, statues, action figures, oversized streetwear hoodies, and metal wall posters.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Us Modal -->
+  <div class="modal" id="contact-modal">
+    <div class="modal-overlay" onclick="closeContactModal()"></div>
+    <div class="modal-card" style="max-width: 550px;">
+      <div class="modal-header">
+        <h3 style="font-weight:700;"><i class="fas fa-envelope" style="color:var(--accent-red);"></i> Contact Support</h3>
+        <button class="modal-close-btn" onclick="closeContactModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <form onsubmit="submitContactForm(event)">
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:0.85rem; margin-bottom:4px; color:var(--text-muted);">Your Name</label>
+            <input type="text" required style="width:100%; background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:10px; border-radius:6px;">
+          </div>
+          <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:0.85rem; margin-bottom:4px; color:var(--text-muted);">Email Address</label>
+            <input type="email" required style="width:100%; background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:10px; border-radius:6px;">
+          </div>
+          <div style="margin-bottom:16px;">
+            <label style="display:block; font-size:0.85rem; margin-bottom:4px; color:var(--text-muted);">Message</label>
+            <textarea rows="4" required style="width:100%; background:#0f172a; border:1px solid var(--border-color); color:#fff; padding:10px; border-radius:6px;"></textarea>
+          </div>
+          <button type="submit" class="btn-primary" style="width:100%; justify-content:center;">Send Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- Scripts -->
+  <script src="app.js"></script>
+</body>
+</html>
