@@ -1,0 +1,19 @@
+{
+  "name": "animextoy",
+  "version": "1.0.0",
+  "description": "Animextoy - Premium Anime Action Figures & Collectibles E-Commerce Store",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y serve .",
+    "dev": "npx -y serve ."
+  },
+  "keywords": [
+    "anime",
+    "figures",
+    "collectibles",
+    "ecommerce",
+    "animextoy"
+  ],
+  "author": "bigbossdigitalbusiness-ux",
+  "license": "MIT"
+}
