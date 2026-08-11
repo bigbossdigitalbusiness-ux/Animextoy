@@ -59,7 +59,7 @@
         </div>
 
 
-        <button class="mobile-menu-toggle light-toggle" onclick="document.getElementById('mobile-drawer').classList.toggle('active')">
+        <button class="mobile-menu-toggle light-toggle" onclick="toggleMobileDrawer()" aria-label="Toggle Navigation Menu">
           <i class="fas fa-bars"></i>
         </button>
       </div>
@@ -326,6 +326,67 @@
 
 
 
+
+  <!-- Mobile Drawer Backdrop Overlay -->
+  <div class="mobile-drawer-overlay" id="mobile-drawer-overlay" onclick="closeMobileDrawer()"></div>
+
+  <!-- Mobile Navigation Drawer -->
+  <div class="mobile-drawer" id="mobile-drawer">
+    <div class="mobile-drawer-header">
+      <a href="index.html" class="logo-wrapper" onclick="closeMobileDrawer()">
+        <img src="images/logo.png" alt="Animex Store Logo" class="brand-logo-img">
+      </a>
+      <button class="mobile-drawer-close" onclick="closeMobileDrawer()" aria-label="Close Menu">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="mobile-nav-list">
+      <a href="index.html" class="mobile-nav-item" onclick="closeMobileDrawer()">
+        <span><i class="fas fa-home" style="margin-right: 10px; color: var(--accent-red);"></i> Home</span>
+      </a>
+
+      <a href="products.html?filter=featured" class="mobile-nav-item" onclick="closeMobileDrawer()">
+        <span><i class="fas fa-fire" style="margin-right: 10px; color: #f59e0b;"></i> Featured Products</span>
+      </a>
+
+      <!-- Expandable Categories Submenu -->
+      <div style="display: flex; flex-direction: column;">
+        <button class="mobile-nav-item" onclick="toggleMobileCategories()" style="width: 100%; border: 1px solid var(--border-color);">
+          <span><i class="fas fa-th-large" style="margin-right: 10px; color: #3b82f6;"></i> Series & Categories</span>
+          <i class="fas fa-chevron-down" id="mobile-cat-arrow" style="font-size: 0.8rem; transition: transform 0.25s ease;"></i>
+        </button>
+        <div class="mobile-categories-list" id="mobile-categories-list">
+          <a href="products.html?category=Dragon+Ball+Z" class="mobile-cat-link" onclick="closeMobileDrawer()">💥 Dragon Ball Z</a>
+          <a href="products.html?category=Naruto" class="mobile-cat-link" onclick="closeMobileDrawer()">🍃 Naruto</a>
+          <a href="products.html?category=POKEMON" class="mobile-cat-link" onclick="closeMobileDrawer()">⚡ POKEMON</a>
+          <a href="products.html?category=Shin-chan" class="mobile-cat-link" onclick="closeMobileDrawer()">🎈 Shin-chan</a>
+          <a href="products.html?category=One+Piece" class="mobile-cat-link" onclick="closeMobileDrawer()">🏴‍☠️ One Piece</a>
+          <a href="products.html?category=Haikyuu+Volleyball" class="mobile-cat-link" onclick="closeMobileDrawer()">🏐 Haikyuu Volleyball</a>
+          <a href="products.html?category=harry+potter" class="mobile-cat-link" onclick="closeMobileDrawer()">⚡ Harry Potter</a>
+          <a href="products.html?category=League+of+Legends" class="mobile-cat-link" onclick="closeMobileDrawer()">⚔️ League of Legends</a>
+          <a href="products.html?category=MY+HERO+ACADEMIA" class="mobile-cat-link" onclick="closeMobileDrawer()">🦸 MY HERO ACADEMIA</a>
+          <a href="products.html?category=Re%3AZero+-+Starting+Life+in+Another+World" class="mobile-cat-link" onclick="closeMobileDrawer()">🌸 Re:Zero</a>
+        </div>
+      </div>
+
+      <a href="products.html?filter=collections" class="mobile-nav-item" onclick="closeMobileDrawer()">
+        <span><i class="fas fa-layer-group" style="margin-right: 10px; color: #8b5cf6;"></i> Collections</span>
+      </a>
+
+      <a href="products.html" class="mobile-nav-item" style="color: var(--accent-red);" onclick="closeMobileDrawer()">
+        <span><i class="fas fa-store" style="margin-right: 10px;"></i> All Products Catalog</span>
+      </a>
+
+      <a href="#" class="mobile-nav-item" onclick="openPincodeModal(); closeMobileDrawer(); return false;">
+        <span><i class="fas fa-map-marker-alt" style="margin-right: 10px; color: #10b981;"></i> Delivery Serviceability</span>
+      </a>
+
+      <button class="btn-primary" style="margin-top: 16px; justify-content: center; width: 100%;" onclick="openLoginModal(); closeMobileDrawer();">
+        <i class="fas fa-user-circle"></i> Sign In / Account
+      </button>
+    </div>
+  </div>
 
   <!-- Scripts -->
   <script src="app.js"></script>

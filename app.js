@@ -1294,3 +1294,48 @@ function renderRelatedPDPProducts(category, currentId) {
   `).join('');
 }
 
+// Mobile Navigation Drawer Functions
+function openMobileDrawer() {
+  const drawer = document.getElementById('mobile-drawer');
+  const overlay = document.getElementById('mobile-drawer-overlay');
+  if (drawer) drawer.classList.add('active');
+  if (overlay) overlay.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMobileDrawer() {
+  const drawer = document.getElementById('mobile-drawer');
+  const overlay = document.getElementById('mobile-drawer-overlay');
+  if (drawer) drawer.classList.remove('active');
+  if (overlay) overlay.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function toggleMobileDrawer() {
+  const drawer = document.getElementById('mobile-drawer');
+  if (drawer && drawer.classList.contains('active')) {
+    closeMobileDrawer();
+  } else {
+    openMobileDrawer();
+  }
+}
+
+function toggleMobileCategories() {
+  const catList = document.getElementById('mobile-categories-list');
+  const icon = document.getElementById('mobile-cat-arrow');
+  if (catList) {
+    catList.classList.toggle('open');
+    if (icon) {
+      icon.style.transform = catList.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+  }
+}
+
+// Close mobile drawer on Escape key
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeMobileDrawer();
+  }
+});
+
+
