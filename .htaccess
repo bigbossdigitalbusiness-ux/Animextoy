@@ -1,13 +1,29 @@
-# Hostinger FileZilla Apache Configuration for Animex Toy Store
+# Animex Store Hostinger & cPanel Production Configuration
 DirectoryIndex index.html
 
-# Prevent directory listing
-Options -Indexes
+# Prevent Directory Listing
+<IfModule mod_autoindex.c>
+  Options -Indexes
+</IfModule>
 
-# UTF-8 Charset Encoding
+# UTF-8 Encoding
 AddDefaultCharset UTF-8
 
-# Correct MIME Types
+# Force HTTPS & Canonical Domain Redirection
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  
+  # Redirect HTTP to HTTPS
+  RewriteCond %{HTTPS} off
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Serve index.html for directory access
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteCond %{REQUEST_FILENAME}/index.html -f
+  RewriteRule ^(.*)$ $1/index.html [L]
+</IfModule>
+
+# MIME Types
 <IfModule mod_mime.c>
   AddType text/html .html
   AddType text/css .css
@@ -19,15 +35,17 @@ AddDefaultCharset UTF-8
   AddType image/svg+xml .svg
 </IfModule>
 
-# Auto-routing for FileZilla subfolder or root uploads
-<IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteBase /
-  
-  # Serve index.html if accessing root directory
-  RewriteCond %{REQUEST_FILENAME} -d
-  RewriteCond %{REQUEST_FILENAME}/index.html -f
-  RewriteRule ^(.*)$ $1/index.html [L]
+# CORS & Security Headers
+<IfModule mod_headers.c>
+  Header set Access-Control-Allow-Origin "*"
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Gzip Compression
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
 </IfModule>
 
 # Browser Caching
@@ -36,6 +54,7 @@ AddDefaultCharset UTF-8
   ExpiresByType image/jpg "access plus 1 month"
   ExpiresByType image/jpeg "access plus 1 month"
   ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/webp "access plus 1 month"
   ExpiresByType text/css "access plus 1 week"
   ExpiresByType application/javascript "access plus 1 week"
 </IfModule>

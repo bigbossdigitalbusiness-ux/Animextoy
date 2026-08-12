@@ -5,7 +5,9 @@
   "main": "index.html",
   "scripts": {
     "start": "npx -y serve .",
-    "dev": "npx -y serve ."
+    "dev": "npx -y serve .",
+    "build": "powershell -ExecutionPolicy Bypass -File ./scripts/build_export.ps1",
+    "deploy-check": "powershell -ExecutionPolicy Bypass -File ./scripts/build_export.ps1"
   },
   "keywords": [
     "anime",

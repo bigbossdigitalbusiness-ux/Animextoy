@@ -595,6 +595,7 @@ const PRODUCTS = [
 // App State
 let state = {
   cart: JSON.parse(localStorage.getItem('animex_cart') || '[]'),
+  wishlist: JSON.parse(localStorage.getItem('animex_wishlist') || '[]'),
   activeCategory: 'ALL',
   searchQuery: '',
   currentSlide: 0,
@@ -604,7 +605,7 @@ let state = {
 };
 
 // Initialize App
-document.addEventListener('DOMContentLoaded', () => {
+function initApp() {
   const urlParams = new URLSearchParams(window.location.search);
   const catParam = urlParams.get('category');
   const filterParam = urlParams.get('filter');
@@ -618,10 +619,93 @@ document.addEventListener('DOMContentLoaded', () => {
   renderTrendingCollections();
   initPDP();
   updateCartBadge();
+  updateWishlistBadge();
   initHeroSlider();
   setupEventListeners();
   updateLocationUI();
-});
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  initApp();
+}
+
+// Wishlist Management
+function saveWishlist() {
+  localStorage.setItem('animex_wishlist', JSON.stringify(state.wishlist));
+  updateWishlistBadge();
+}
+
+function updateWishlistBadge() {
+  const count = state.wishlist.length;
+  const badges = document.querySelectorAll('#wishlist-count-badge');
+  badges.forEach(b => b.textContent = count);
+}
+
+function toggleWishlist(id) {
+  const idx = state.wishlist.indexOf(id);
+  if (idx > -1) {
+    state.wishlist.splice(idx, 1);
+    showToast('Item removed from Wishlist');
+  } else {
+    state.wishlist.push(id);
+    showToast('Added to Wishlist! ❤️');
+  }
+  saveWishlist();
+  renderProducts();
+}
+
+// Quick Category Filter Pills (Home Page)
+function filterCategoryPill(cat, btn) {
+  state.activeCategory = cat;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+  } else {
+    const matchingBtn = Array.from(document.querySelectorAll('.filter-pill')).find(p => p.textContent.trim().toLowerCase().includes(cat.toLowerCase()));
+    if (matchingBtn) matchingBtn.classList.add('active');
+  }
+  renderProducts();
+}
+
+// Delivery Pincode Serviceability Checker
+function checkPincodeServiceability() {
+  const input = document.getElementById('modal-pincode-input') || document.getElementById('pincode-input');
+  const resultDiv = document.getElementById('modal-pincode-result') || document.getElementById('pincode-result');
+  if (!input || !resultDiv) return;
+
+  const pin = input.value.trim();
+  if (!/^\d{6}$/.test(pin)) {
+    resultDiv.className = 'pincode-result-card warning';
+    resultDiv.innerHTML = `
+      <i class="fas fa-exclamation-triangle" style="font-size: 1.2rem; margin-top: 2px;"></i>
+      <div>
+        <strong>Invalid Pincode Format</strong><br>
+        Please enter a valid 6-digit Indian Postal Code (e.g., 700001 or 110001).
+      </div>
+    `;
+    return;
+  }
+
+  const metroPrefixes = ['11', '40', '56', '60', '70', '50', '74'];
+  const isMetro = metroPrefixes.some(pref => pin.startsWith(pref));
+  const estDays = isMetro ? '2 - 3 Business Days' : '4 - 5 Business Days';
+
+  state.deliveryPincode = pin;
+  localStorage.setItem('animex_pincode', pin);
+  updateLocationUI();
+
+  resultDiv.className = 'pincode-result-card success';
+  resultDiv.innerHTML = `
+    <i class="fas fa-check-circle" style="font-size: 1.2rem; margin-top: 2px;"></i>
+    <div>
+      <strong>Express Shipping Available to Pincode ${pin}!</strong><br>
+      Estimated Delivery: <strong>${estDays}</strong><br>
+      <span style="font-size: 0.8rem; opacity: 0.9;">⚡ Free shipping on orders above ₹999 | COD Active</span>
+    </div>
+  `;
+}
 
 // Save Cart
 function saveCart() {
@@ -667,8 +751,9 @@ function filterCategory(cat) {
   state.activeCategory = cat;
   renderCategories();
   renderProducts();
-  const catSection = document.getElementById('products-section') || document.getElementById('categories');
-  if (catSection && window.location.pathname.includes('index.html')) {
+  const catSection = document.getElementById('featured') || document.getElementById('products-section') || document.getElementById('categories');
+  const isHomePage = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/') || !window.location.pathname.includes('.html');
+  if (catSection && isHomePage) {
     catSection.scrollIntoView({ behavior: 'smooth' });
   }
 }
@@ -678,30 +763,25 @@ function renderProducts() {
   const container = document.getElementById('products-grid');
   if (!container) return;
 
-  const isHomePage = !window.location.pathname.includes('products.html') && !window.location.pathname.includes('product-detail.html');
+  const isHomePage = window.location.pathname.endsWith('index.html') || window.location.pathname === '/' || window.location.pathname.endsWith('/') || (!window.location.pathname.includes('products.html') && !window.location.pathname.includes('product-detail.html'));
 
   let filtered = PRODUCTS;
 
-  // On Home Page, strictly show ONLY the 4 specified Featured Products
-  if (isHomePage) {
+  if (state.activeCategory !== 'ALL') {
+    const targetCat = state.activeCategory.toLowerCase();
+    filtered = filtered.filter(p => {
+      const pCat = p.category.toLowerCase();
+      return pCat === targetCat || pCat.includes(targetCat) || targetCat.includes(pCat);
+    });
+  } else if (isHomePage && state.searchQuery.trim() === '') {
+    // Default Featured Products view on Home Page when ALL is selected and no search
     const featuredIds = ['op-002', 'op-003', 'ds-001', 'op-001'];
     filtered = filtered.filter(p => featuredIds.includes(p.id));
-    if (state.searchQuery.trim() !== '') {
-      const q = state.searchQuery.toLowerCase();
-      filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
-    }
-  } else {
-    if (state.activeCategory !== 'ALL') {
-      const targetCat = state.activeCategory.toLowerCase();
-      filtered = filtered.filter(p => {
-        const pCat = p.category.toLowerCase();
-        return pCat === targetCat || pCat.includes(targetCat) || targetCat.includes(pCat);
-      });
-    }
-    if (state.searchQuery.trim() !== '') {
-      const q = state.searchQuery.toLowerCase();
-      filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
-    }
+  }
+
+  if (state.searchQuery.trim() !== '') {
+    const q = state.searchQuery.toLowerCase();
+    filtered = filtered.filter(p => p.name.toLowerCase().includes(q) || p.category.toLowerCase().includes(q));
   }
 
   if (filtered.length === 0) {
@@ -714,11 +794,20 @@ function renderProducts() {
     return;
   }
 
-  container.innerHTML = filtered.map(p => `
-    <div class="product-card">
+  container.innerHTML = filtered.map(p => {
+    const isWishlisted = state.wishlist && state.wishlist.includes(p.id);
+    const hasSecondImg = p.images && Array.isArray(p.images) && p.images.length > 1;
+    const secondImg = hasSecondImg ? p.images[1] : '';
+
+    return `
+    <div class="product-card" style="position: relative;">
       ${p.bestSeller ? `<div class="product-badge">Bestseller</div>` : ''}
+      <button class="wishlist-btn-overlay ${isWishlisted ? 'heart-active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${p.id}')" title="${isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}" style="position: absolute; top: 12px; right: 12px; z-index: 5; background: rgba(15,23,42,0.7); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,0.15); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; color: ${isWishlisted ? 'var(--accent-red)' : '#fff'}; transition: all 0.25s ease;">
+        <i class="${isWishlisted ? 'fas' : 'far'} fa-heart" style="font-size: 0.95rem;"></i>
+      </button>
       <div class="product-img-wrapper" onclick="window.location.href='product-detail.html?id=${p.id}'">
-        <img src="${p.imageUrl}" alt="${p.name}" class="product-img" loading="lazy" onerror="this.onerror=null; if(this.src.includes('images/')) this.src=this.src.replace('images/','');">
+        <img src="${p.imageUrl}" alt="${p.name}" class="product-img product-img-primary ${hasSecondImg ? 'has-secondary' : ''}" loading="lazy" onerror="this.onerror=null; this.src='images/logo.png';">
+        ${hasSecondImg ? `<img src="${secondImg}" alt="${p.name}" class="product-img product-img-secondary" loading="lazy" onerror="this.onerror=null; this.src='images/logo.png';">` : ''}
         <button class="product-quick-btn" onclick="event.stopPropagation(); openProductModal('${p.id}')">
           <i class="fas fa-eye"></i> Quick View
         </button>
@@ -748,7 +837,7 @@ function renderProducts() {
         </div>
       </div>
     </div>
-  `).join('');
+  `}).join('');
 }
 
 // Render Trending Collections Section (1 product per category: DBZ, Naruto, One Piece, League of Legends)
@@ -927,30 +1016,54 @@ function renderCartItems() {
 
   footer.style.display = 'block';
   let subtotal = 0;
+  state.cart.forEach(item => subtotal += item.price * item.qty);
 
-  container.innerHTML = state.cart.map(item => {
-    subtotal += item.price * item.qty;
-    return `
-      <div class="cart-item">
-        <img src="${item.imageUrl}" alt="${item.name}" class="cart-item-img">
-        <div class="cart-item-details">
-          <div class="cart-item-title">${item.name}</div>
-          <div style="font-weight: 700; color: var(--accent-red);">₹${item.price.toLocaleString('en-IN')}</div>
-          <div class="cart-item-bottom">
-            <div class="quantity-control" style="margin-bottom:0; height: 28px;">
-              <button class="qty-btn" style="width:28px; height:28px;" onclick="updateCartQty('${item.id}', -1)">-</button>
-              <span class="qty-val" style="padding: 0 10px; font-size: 0.8rem;">${item.qty}</span>
-              <button class="qty-btn" style="width:28px; height:28px;" onclick="updateCartQty('${item.id}', 1)">+</button>
-            </div>
-            <button onclick="removeFromCart('${item.id}')" style="background:none; border:none; color: var(--text-dim); cursor:pointer;">
-              <i class="fas fa-trash-alt"></i>
-            </button>
+  const freeShippingThreshold = 999;
+  const remainingForFreeShipping = freeShippingThreshold - subtotal;
+  const freeShippingPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+
+  const freeShippingCard = subtotal >= freeShippingThreshold ? `
+    <div class="free-shipping-card free-shipping-unlocked">
+      <div class="free-shipping-text" style="color: #10b981;">
+        <span><i class="fas fa-truck-fast"></i> <strong>Congratulations! Unlocked FREE Express Shipping</strong></span>
+      </div>
+      <div class="free-shipping-progress-bg">
+        <div class="free-shipping-progress-fill" style="width: 100%; background: #10b981;"></div>
+      </div>
+    </div>
+  ` : `
+    <div class="free-shipping-card">
+      <div class="free-shipping-text">
+        <span><i class="fas fa-truck" style="color: var(--accent-red); margin-right: 6px;"></i> Add <strong>₹${remainingForFreeShipping.toLocaleString('en-IN')}</strong> more for <strong>FREE Express Shipping</strong></span>
+        <span style="font-size: 0.78rem; opacity: 0.8;">${freeShippingPercent}%</span>
+      </div>
+      <div class="free-shipping-progress-bg">
+        <div class="free-shipping-progress-fill" style="width: ${freeShippingPercent}%;"></div>
+      </div>
+    </div>
+  `;
+
+  const itemsHTML = state.cart.map(item => `
+    <div class="cart-item">
+      <img src="${item.imageUrl}" alt="${item.name}" class="cart-item-img" onerror="this.onerror=null; this.src='images/logo.png';">
+      <div class="cart-item-details">
+        <div class="cart-item-title">${item.name}</div>
+        <div style="font-weight: 700; color: var(--accent-red);">₹${item.price.toLocaleString('en-IN')}</div>
+        <div class="cart-item-bottom">
+          <div class="quantity-control" style="margin-bottom:0; height: 28px;">
+            <button class="qty-btn" style="width:28px; height:28px;" onclick="updateCartQty('${item.id}', -1)">-</button>
+            <span class="qty-val" style="padding: 0 10px; font-size: 0.8rem;">${item.qty}</span>
+            <button class="qty-btn" style="width:28px; height:28px;" onclick="updateCartQty('${item.id}', 1)">+</button>
           </div>
+          <button onclick="removeFromCart('${item.id}')" style="background:none; border:none; color: var(--text-dim); cursor:pointer;">
+            <i class="fas fa-trash-alt"></i>
+          </button>
         </div>
       </div>
-    `;
-  }).join('');
+    </div>
+  `).join('');
 
+  container.innerHTML = freeShippingCard + itemsHTML;
   document.getElementById('cart-subtotal-val').textContent = `₹${subtotal.toLocaleString('en-IN')}`;
 }
 
@@ -1136,11 +1249,13 @@ function initPDP() {
   if (breadcrumbTitle) breadcrumbTitle.textContent = p.name;
   document.title = `${p.name} | Animex Store`;
 
-  // Gallery Images (Primary image + category variations)
-  const gallery = [p.imageUrl];
-  const relatedSameCat = PRODUCTS.filter(x => x.category === p.category && x.id !== p.id);
-  if (relatedSameCat.length > 0) gallery.push(relatedSameCat[0].imageUrl);
-  if (relatedSameCat.length > 1) gallery.push(relatedSameCat[1].imageUrl);
+  // Gallery Images (Multi-angle photos if available, or fallback)
+  let gallery = (p.images && Array.isArray(p.images) && p.images.length > 0) ? [...p.images] : [p.imageUrl];
+  if (gallery.length === 1) {
+    const relatedSameCat = PRODUCTS.filter(x => x.category === p.category && x.id !== p.id);
+    if (relatedSameCat.length > 0) gallery.push(relatedSameCat[0].imageUrl);
+    if (relatedSameCat.length > 1) gallery.push(relatedSameCat[1].imageUrl);
+  }
 
   const discountPercent = p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
 
@@ -1335,7 +1450,101 @@ function toggleMobileCategories() {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeMobileDrawer();
+    closePincodeModal();
+    closeWishlistModal();
   }
 });
+
+// Pincode Serviceability Modal Functions
+function openPincodeModal() {
+  let modal = document.getElementById('pincode-modal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'pincode-modal';
+    modal.className = 'modal-overlay active';
+    modal.onclick = closePincodeModal;
+    modal.innerHTML = `
+      <div class="modal-container" style="max-width: 460px; padding: 26px;" onclick="event.stopPropagation()">
+        <button class="modal-close-btn" onclick="closePincodeModal()"><i class="fas fa-times"></i></button>
+        <div style="text-align: center; margin-bottom: 20px;">
+          <div style="width: 54px; height: 54px; background: rgba(239,68,68,0.12); color: var(--accent-red); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px auto; font-size: 1.5rem;">
+            <i class="fas fa-map-marker-alt"></i>
+          </div>
+          <h3 style="font-size: 1.35rem; font-weight: 800; font-family: var(--font-display); margin-bottom: 6px;">Delivery Serviceability</h3>
+          <p style="color: var(--text-muted); font-size: 0.88rem;">Check estimated delivery time & shipping availability for your postal area</p>
+        </div>
+        <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+          <input type="text" id="modal-pincode-input" placeholder="Enter 6-digit Pincode (e.g. 700001)" value="${state.deliveryPincode}" maxlength="6" style="flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main); padding: 10px 14px; border-radius: 8px; font-size: 0.9rem;">
+          <button class="btn-primary" onclick="checkPincodeServiceability()" style="padding: 10px 18px; font-size: 0.88rem;">Check</button>
+        </div>
+        <div id="modal-pincode-result"></div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  } else {
+    modal.classList.add('active');
+  }
+}
+
+function closePincodeModal() {
+  const modal = document.getElementById('pincode-modal');
+  if (modal) modal.classList.remove('active');
+}
+
+// Wishlist Modal View
+function openWishlistModal() {
+  let modal = document.getElementById('wishlist-modal');
+  const wishlistedItems = state.wishlist.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+
+  const contentHTML = wishlistedItems.length === 0 ? `
+    <div style="text-align: center; padding: 40px 20px; color: var(--text-muted);">
+      <i class="far fa-heart" style="font-size: 3rem; margin-bottom: 16px; opacity: 0.4;"></i>
+      <p style="font-size: 1.1rem; font-weight: 600;">Your Wishlist is Empty</p>
+      <p style="font-size: 0.88rem; margin-top: 6px;">Click the heart icon on any anime collectible to save it here!</p>
+    </div>
+  ` : `
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; max-height: 65vh; overflow-y: auto; padding-right: 4px;">
+      ${wishlistedItems.map(p => `
+        <div class="product-card" style="padding: 12px;">
+          <div class="product-img-wrapper" onclick="closeWishlistModal(); window.location.href='product-detail.html?id=${p.id}'" style="height: 140px;">
+            <img src="${p.imageUrl}" alt="${p.name}" class="product-img" onerror="this.onerror=null; this.src='images/logo.png';">
+          </div>
+          <div style="font-size: 0.82rem; font-weight: 700; margin-top: 8px; height: 2.4em; overflow: hidden;">${p.name}</div>
+          <div style="font-weight: 700; color: var(--accent-red); margin: 4px 0 8px 0;">₹${p.price.toLocaleString('en-IN')}</div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn-primary" style="flex:1; padding: 6px; font-size: 0.78rem;" onclick="addToCart('${p.id}'); closeWishlistModal();">Add to Cart</button>
+            <button onclick="toggleWishlist('${p.id}'); openWishlistModal();" style="background: rgba(239,68,68,0.15); color: var(--accent-red); border: none; width: 30px; border-radius: 6px; cursor: pointer;"><i class="fas fa-trash-alt"></i></button>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'wishlist-modal';
+    modal.className = 'modal-overlay active';
+    modal.onclick = closeWishlistModal;
+    modal.innerHTML = `
+      <div class="modal-container" style="max-width: 720px; padding: 26px;" onclick="event.stopPropagation()">
+        <button class="modal-close-btn" onclick="closeWishlistModal()"><i class="fas fa-times"></i></button>
+        <h3 style="font-size: 1.35rem; font-weight: 800; font-family: var(--font-display); margin-bottom: 16px; display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-heart" style="color: var(--accent-red);"></i> Saved Favorites Wishlist
+        </h3>
+        <div id="wishlist-modal-content">${contentHTML}</div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+  } else {
+    document.getElementById('wishlist-modal-content').innerHTML = contentHTML;
+    modal.classList.add('active');
+  }
+}
+
+function closeWishlistModal() {
+  const modal = document.getElementById('wishlist-modal');
+  if (modal) modal.classList.remove('active');
+}
+
 
 
